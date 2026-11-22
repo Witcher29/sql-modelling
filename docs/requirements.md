@@ -53,18 +53,26 @@
 
 ## 3. Сущности и атрибуты
 
-| Сущность | Атрибуты | Предполагаемый ключ | Тип ключа |
-|---|---|---|---|
-| app_user | user_id, email, full_name, phone, role, password_hash, created_at | user_id (суррогатный); email — естественный кандидат | суррогатный |
-| room | room_id, code, name, capacity, hourly_rate, is_active, created_at | room_id (суррогатный); code — естественный кандидат | суррогатный |
-| booking | booking_id, room_id, user_id, start_time, end_time, status, created_at | booking_id | суррогатный |
-| payment | payment_id, booking_id, amount, status, paid_at, created_at | payment_id | суррогатный |
+## 3. Сущности и атрибуты
+
+| Сущность | Атрибуты | Предполагаемый ключ |
+|---|---|---|
+| app_user | user_id, email, full_name, phone, role, password_hash, created_at | user_id (PK, суррогатный); email (UK, естественный кандидат) |
+| room | room_id, code, name, capacity, hourly_rate, is_active, created_at | room_id (PK, суррогатный); code (UK, естественный кандидат) |
+| amenity | amenity_id, name | amenity_id (PK) |
+| room_amenity | room_id, amenity_id | room_id (PK, FK), amenity_id (PK, FK) — *составной ключ* |
+| booking | booking_id, room_id, user_id, start_time, end_time, status, created_at | booking_id (PK) |
+| payment *(слабая сущность)* | payment_id, booking_id, amount, status, paid_at, created_at | payment_id (PK); booking_id (FK) |
+| booking_event *(слабая сущность)* | event_id, booking_id, event_type, payload, created_at | event_id (PK); booking_id (FK) |
 
 ## 4. Связи и кардинальности
 
 - `app_user 1 : N booking` — у пользователя много броней, у брони ровно один пользователь. Участие обязательное со стороны `booking`.
 - `room 1 : N booking` — у комнаты много броней, у брони ровно одна комната. Обязательное со стороны `booking`.
 - `booking 1 : 1 payment` — у брони не более одного платежа; платёж всегда относится к одной брони. Со стороны `payment` участие обязательное, со стороны `booking` — опциональное (бронь может быть не оплачена).
+- - `app_user 1 : N app_user` — **рекурсивная связь**. У сотрудника может быть руководитель (manager_id). Участие необязательное (у самого главного босса manager_id = NULL).
+- `room M : N amenity` — **связь многие-ко-многим**. Одна комната имеет много удобств, одно удобство встречается в разных комнатах. Реализуется через промежуточную таблицу `room_amenity`.
+- `payment` — **слабая сущность**. Платеж не может существовать без брони (идентифицируется через связь с `booking`).
 
 ## 5. Бизнес-правила и ограничения
 
