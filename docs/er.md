@@ -3,7 +3,7 @@
 
 Результат:
 
-![img_2.png](img_2.png)
+![img.png](img.png)
 
 ```mermaid
 erDiagram
@@ -27,6 +27,10 @@ erDiagram
         bigint booking_id PK
         bigint room_id FK
         bigint user_id FK
+        timestamptz start_time "Начало брони"
+        timestamptz end_time "Окончание брони"
+        string status "pending | confirmed | cancelled | expired"
+        timestamptz created_at
     }
     PAYMENT {
         bigint payment_id "PK"
