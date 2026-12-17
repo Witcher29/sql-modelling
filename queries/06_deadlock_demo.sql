@@ -1,0 +1,20 @@
+-- Практика 5, часть 2: воспроизведение deadlock.
+-- Полная последовательность с ожидаемыми результатами — в docs/concurrency.md, раздел "Deadlock".
+--
+-- (Session A = окно 1, Session B = окно 2):
+--   A: BEGIN; UPDATE lab_counter SET value = value + 1 WHERE id = 1;   -- держит lock 1
+--   B: BEGIN; UPDATE lab_counter SET value = value + 1 WHERE id = 2;   -- держит lock 2
+--   A: UPDATE lab_counter SET value = value + 1 WHERE id = 2;          -- ждёт B
+--   B: UPDATE lab_counter SET value = value + 1 WHERE id = 1;          -- ждёт A -> deadlock
+--
+-- Через ~1 сек (deadlock_timeout по умолчанию) одна из сессий получит:
+--   ERROR:  deadlock detected
+--   DETAIL:  Process 123 waits for ShareLock on transaction 456; blocked by process 789.
+--   SQLSTATE: 40P01
+--
+-- Лог (PowerShell):
+--   docker compose logs db | Select-String "deadlock"
+-- Счётчик в БД:
+--   SELECT deadlocks FROM pg_stat_database WHERE datname = 'coworking';
+--
+-- Фикс: во всех транзакциях обращаться к строкам в одном порядке (по id ASC)
